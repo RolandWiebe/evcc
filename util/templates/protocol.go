@@ -13,4 +13,5 @@ const (
 	ProtocolOCPP
 	ProtocolEEBus
 	ProtocolOther
+	ProtocolKNX
 )

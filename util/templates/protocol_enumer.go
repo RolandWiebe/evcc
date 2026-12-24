@@ -7,11 +7,11 @@ import (
 	"strings"
 )
 
-const _ProtocolName = "modbushttpwebsocketmqttocppeebusother"
+const _ProtocolName = "modbushttpwebsocketmqttocppeebusotherknx"
 
-var _ProtocolIndex = [...]uint8{0, 6, 10, 19, 23, 27, 32, 37}
+var _ProtocolIndex = [...]uint8{0, 6, 10, 19, 23, 27, 32, 37, 40}
 
-const _ProtocolLowerName = "modbushttpwebsocketmqttocppeebusother"
+const _ProtocolLowerName = "modbushttpwebsocketmqttocppeebusotherknx"
 
 func (i Protocol) String() string {
 	i -= 1
@@ -32,9 +32,10 @@ func _ProtocolNoOp() {
 	_ = x[ProtocolOCPP-(5)]
 	_ = x[ProtocolEEBus-(6)]
 	_ = x[ProtocolOther-(7)]
+	_ = x[ProtocolKNX-(8)]
 }
 
-var _ProtocolValues = []Protocol{ProtocolModbus, ProtocolHTTP, ProtocolWebSocket, ProtocolMQTT, ProtocolOCPP, ProtocolEEBus, ProtocolOther}
+var _ProtocolValues = []Protocol{ProtocolModbus, ProtocolHTTP, ProtocolWebSocket, ProtocolMQTT, ProtocolOCPP, ProtocolEEBus, ProtocolOther, ProtocolKNX}
 
 var _ProtocolNameToValueMap = map[string]Protocol{
 	_ProtocolName[0:6]:   ProtocolModbus,
@@ -44,6 +45,7 @@ var _ProtocolNameToValueMap = map[string]Protocol{
 	_ProtocolName[23:27]: ProtocolOCPP,
 	_ProtocolName[27:32]: ProtocolEEBus,
 	_ProtocolName[32:37]: ProtocolOther,
+	_ProtocolName[37:40]: ProtocolKNX,
 }
 
 var _ProtocolLowerNameToValueMap = map[string]Protocol{
@@ -54,6 +56,7 @@ var _ProtocolLowerNameToValueMap = map[string]Protocol{
 	_ProtocolLowerName[23:27]: ProtocolOCPP,
 	_ProtocolLowerName[27:32]: ProtocolEEBus,
 	_ProtocolLowerName[32:37]: ProtocolOther,
+	_ProtocolLowerName[37:40]: ProtocolKNX,
 }
 
 var _ProtocolNames = []string{
@@ -64,6 +67,7 @@ var _ProtocolNames = []string{
 	_ProtocolName[23:27],
 	_ProtocolName[27:32],
 	_ProtocolName[32:37],
+	_ProtocolName[37:40],
 }
 
 // ProtocolString retrieves an enum value from the enum constants string name.

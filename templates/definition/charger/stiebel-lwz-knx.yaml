@@ -1,0 +1,148 @@
+template: stiebel-lwz-knx
+products:
+  - brand: Stiebel Eltron
+    description:
+      generic: LWZ (KNX/IP, SG Ready)
+  - brand: Tecalor
+    description:
+      generic: THZ (KNX/IP, SG Ready)
+group: heating
+capabilities: ["meter", "dim"]
+protocols: [knx]
+requirements:
+  evcc: ["skiptest"]
+  description:
+    de: Die KNX-Gruppenadressen und Datapoint-Typen müssen zur ETS-Projektierung passen. KNX-Routing benötigt Multicast-Unterstützung im Netzwerk.
+    en: KNX group addresses and datapoint types must match the ETS project. KNX routing requires multicast support in the network.
+params:
+  - name: host
+    required: false
+  - name: port
+    default: 3671
+  - name: knxtransport
+    description:
+      de: KNX/IP-Verbindungsart
+      en: KNX/IP transport mode
+    type: choice
+    choice: ["tunnel", "routing"]
+    default: tunnel
+  - name: knxgroup
+    description:
+      de: KNX-Routing-Multicastgruppe
+      en: KNX routing multicast group
+    default: 224.0.23.12:3671
+    advanced: true
+  - name: interface
+  - name: knxtimeout
+    description:
+      de: KNX-Antwort-Timeout
+      en: KNX response timeout
+    default: 5s
+    advanced: true
+  - name: boostga
+    description:
+      de: Gruppenadresse SG-Ready Boost
+      en: SG Ready boost group address
+    required: true
+  - name: dimga
+    description:
+      de: Gruppenadresse SG-Ready Dimmen
+      en: SG Ready dim group address
+    required: true
+  - name: modega
+    description:
+      de: Gruppenadresse für den SG-Ready-Status
+      en: SG Ready status group address
+  - name: modedpt
+    description:
+      de: Datapoint-Typ des SG-Ready-Status
+      en: SG Ready status datapoint type
+    default: "5.010"
+  - name: modefrostvalue
+    description:
+      de: KNX-Wert für Frostschutz
+      en: KNX value for frost protection
+    type: int
+    default: 1
+    advanced: true
+  - name: modenormalvalue
+    description:
+      de: KNX-Wert für Normalbetrieb
+      en: KNX value for normal mode
+    type: int
+    default: 2
+    advanced: true
+  - name: modeboostvalue
+    description:
+      de: KNX-Wert für erzwungenen Betrieb
+      en: KNX value for boosted mode
+    type: int
+    default: 3
+    advanced: true
+  - name: modeimmediatevalue
+    description:
+      de: KNX-Wert für sofortige Ansteuerung
+      en: KNX value for immediate activation
+    type: int
+    default: 4
+    advanced: true
+  - name: tempga
+    description:
+      de: Temperatur-Gruppenadresse
+      en: Temperature group address
+  - name: tempdpt
+    description:
+      de: Temperatur-Datapoint-Typ
+      en: Temperature datapoint type
+    default: "9.001"
+  - name: limittempga
+    description:
+      de: Solltemperatur-Gruppenadresse
+      en: Target temperature group address
+  - name: limittempdpt
+    description:
+      de: Solltemperatur-Datapoint-Typ
+      en: Target temperature datapoint type
+    default: "9.001"
+  - name: powerga
+    description:
+      de: Leistungs-Gruppenadresse
+      en: Power group address
+  - name: powerdpt
+    description:
+      de: Leistungs-Datapoint-Typ
+      en: Power datapoint type
+    default: "14.056"
+  - name: powerscale
+    description:
+      de: Skalierung für die Leistung
+      en: Power scale
+    type: float
+    default: 1
+    advanced: true
+  - name: dimpower
+render: |
+  {{- include "stiebel-knx-sgready" . }}
+  {{- if .tempga }}
+  temp:
+    source: knx
+    {{- include "stiebel-knx-connection" . | nindent 2 }}
+    group: {{ .tempga }}
+    dpt: {{ .tempdpt }}
+  {{- end }}
+  {{- if .limittempga }}
+  limittemp:
+    source: knx
+    {{- include "stiebel-knx-connection" . | nindent 2 }}
+    group: {{ .limittempga }}
+    dpt: {{ .limittempdpt }}
+  {{- end }}
+  {{- if .powerga }}
+  power:
+    source: knx
+    {{- include "stiebel-knx-connection" . | nindent 2 }}
+    group: {{ .powerga }}
+    dpt: {{ .powerdpt }}
+    scale: {{ .powerscale }}
+  {{- end }}
+  {{ include "heatpumpswitch" . }}

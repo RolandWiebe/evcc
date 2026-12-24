@@ -8,6 +8,7 @@ import (
 	"github.com/evcc-io/evcc/api"
 	"github.com/evcc-io/evcc/util/templates"
 	"github.com/evcc-io/evcc/util/test"
+	"go.yaml.in/yaml/v4"
 )
 
 var acceptable = []string{
@@ -53,4 +54,40 @@ func TestTemplates(t *testing.T) {
 			t.Error(err)
 		}
 	})
+}
+
+func TestStiebelKNXTemplateOptionalMappings(t *testing.T) {
+	tmpl, err := templates.ByName(templates.Charger, "stiebel-lwz-knx")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	values := tmpl.Defaults(templates.RenderModeUnitTest)
+	values["template"] = tmpl.Template
+	values["boostga"] = "1/1/1"
+	values["dimga"] = "1/1/2"
+	values["modega"] = "1/1/3"
+	values["tempga"] = "1/1/4"
+	values["limittempga"] = "1/1/5"
+	values["powerga"] = "1/1/6"
+
+	rendered, _, err := tmpl.RenderResult(templates.Charger, templates.RenderModeInstance, values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config map[string]any
+	if err := yaml.Unmarshal(rendered, &config); err != nil {
+		t.Fatalf("invalid rendered KNX template:\n%s\n%v", rendered, err)
+	}
+	getMode, ok := config["getmode"].(map[string]any)
+	if !ok {
+		t.Fatal("missing rendered SG Ready mode mapping")
+	}
+	get, ok := getMode["get"].(map[string]any)
+	if !ok {
+		t.Fatal("missing rendered KNX status reader")
+	}
+	if dpt, ok := get["dpt"].(string); !ok || dpt != "5.010" {
+		t.Fatalf("unexpected KNX status DPT: %v (param: %#v)", get["dpt"], values["modedpt"])
+	}
 }

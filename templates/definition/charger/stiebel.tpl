@@ -86,6 +86,86 @@ setmode:
             encoding: uint16
 {{- end }}
 
+{{ define "stiebel-knx-connection" }}
+{{- include "knx-connection" . }}
+{{- end }}
+
+{{ define "stiebel-knx-sgready" }}
+type: sgready
+dimpower: {{ .dimpower }}
+{{- if .modega }}
+getmode:
+  source: map
+  values:
+    {{ .modefrostvalue }}: 1
+    {{ .modenormalvalue }}: 2
+    {{ .modeboostvalue }}: 3
+    {{ .modeimmediatevalue }}: 3
+  get:
+    source: knx
+    {{- include "stiebel-knx-connection" . | nindent 4 }}
+    group: {{ .modega }}
+    dpt: {{ .modedpt }}
+{{- end }}
+setmode:
+  source: switch
+  switch:
+  - case: 2
+    set:
+      source: sequence
+      set:
+      - source: const
+        value: false
+        set:
+          source: knx
+          {{- include "stiebel-knx-connection" . | nindent 10 }}
+          group: {{ .boostga }}
+          dpt: "1.001"
+      - source: const
+        value: false
+        set:
+          source: knx
+          {{- include "stiebel-knx-connection" . | nindent 10 }}
+          group: {{ .dimga }}
+          dpt: "1.001"
+  - case: 3
+    set:
+      source: sequence
+      set:
+      - source: const
+        value: false
+        set:
+          source: knx
+          {{- include "stiebel-knx-connection" . | nindent 10 }}
+          group: {{ .dimga }}
+          dpt: "1.001"
+      - source: const
+        value: true
+        set:
+          source: knx
+          {{- include "stiebel-knx-connection" . | nindent 10 }}
+          group: {{ .boostga }}
+          dpt: "1.001"
+  - case: 1
+    set:
+      source: sequence
+      set:
+      - source: const
+        value: false
+        set:
+          source: knx
+          {{- include "stiebel-knx-connection" . | nindent 10 }}
+          group: {{ .boostga }}
+          dpt: "1.001"
+      - source: const
+        value: true
+        set:
+          source: knx
+          {{- include "stiebel-knx-connection" . | nindent 10 }}
+          group: {{ .dimga }}
+          dpt: "1.001"
+{{- end }}
+
 {{ define "stiebel-wpm-base" }}
 {{- include "stiebel-sgready" . }}
 {{- if .tempsource }}

@@ -11,6 +11,7 @@ into charger, meter, or vehicle implementations via configuration.
 | `http` | HTTP/REST | `uri`, `method`, `headers`, `auth`, `cache`, `timeout` |
 | `mqtt` | MQTT | `topic`, `retained`, `payload` template, `timeout` |
 | `modbus` | Modbus TCP/RTU | `uri`, `register`, `scale`, `baudrate`, `rtu` |
+| `knx` | KNXnet/IP group communication | `mode`, `host`/`port`, `multicast`, `interface`, `group`, `dpt` |
 | `sunspec` | SunSpec/Modbus | Model-based point queries via device tree |
 | `js` | JavaScript/WASM | Inline script evaluation |
 | `go` | Go runtime | Dynamic Go code |
@@ -56,6 +57,27 @@ maxcurrent:
 
 The generic configurable charger (`charger/charger.go`) wires these plugin
 configs into the `api.Charger` interface at runtime.
+
+KNX group values use a KNXnet/IP tunnel by default. `mode: routing` joins the
+configured KNX multicast group instead. Each value config specifies its group
+address and DPT, so the same plugin can read sensors or write actuator group
+objects. Tunnel connections are shared by endpoint and routing clients by
+multicast group/interface.
+
+```yaml
+source: knx
+mode: tunnel
+host: 192.0.2.10
+group: 2/1/5
+dpt: "1.001"
+```
+
+Group reads require a group response from the KNX device. Write-only group
+objects can still be used with a setter. KNX IP Secure is not configured by
+this plugin; use an isolated KNX network when the gateway does not provide
+secure transport. The `knx-switch` template exposes binary KNX actuators as
+switch devices, including the existing `sgready-relays` template. For other
+actuator types, use the generic plugin with the group's DPT and value.
 
 Templates render once at config time. HTTP `uri` and `body` are templates
 themselves, evaluated per request (`util.ReplaceFormatted`: sprig, `addDate`,
@@ -107,6 +129,7 @@ list is generated from the IEEE registry (`make oui-update`), see
 
 - `plugin/config.go` — plugin registry and config types
 - `plugin/http.go` — HTTP plugin
+- `plugin/knx.go`: KNXnet/IP tunneling and routing plugin
 - `plugin/mqtt.go` — MQTT plugin
 - `plugin/modbus.go` — Modbus plugin
 - `plugin/sunspec.go` — SunSpec plugin

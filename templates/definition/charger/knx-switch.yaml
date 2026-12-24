@@ -1,0 +1,77 @@
+template: knx-switch
+products:
+  - description:
+      de: KNX-Schaltaktor
+      en: KNX switch actuator
+group: switchsockets
+requirements:
+  evcc: ["skiptest"]
+protocols: [knx]
+params:
+  - name: host
+    required: false
+  - name: port
+    default: 3671
+  - name: knxtransport
+    description:
+      de: KNX/IP-Verbindungsart
+      en: KNX/IP transport mode
+    type: choice
+    choice: ["tunnel", "routing"]
+    default: tunnel
+  - name: knxgroup
+    description:
+      de: KNX-Routing-Multicastgruppe
+      en: KNX routing multicast group
+    default: 224.0.23.12:3671
+    advanced: true
+  - name: interface
+  - name: knxtimeout
+    description:
+      de: KNX-Antwort-Timeout
+      en: KNX response timeout
+    default: 5s
+    advanced: true
+  - name: switch
+    description:
+      de: Gruppenadresse des Schaltaktors
+      en: Switch actuator group address
+    required: true
+  - name: power
+    description:
+      de: Gruppenadresse für Leistungsmessung
+      en: Power measurement group address
+  - name: powerdpt
+    description:
+      de: Leistungs-Datapoint-Typ
+      en: Power datapoint type
+    default: "14.056"
+  - name: powerscale
+    description:
+      de: Skalierung für die Leistung
+      en: Power scale
+    type: float
+    default: 1
+    advanced: true
+  - preset: switchsocket
+render: |
+  type: switchsocket
+  enabled:
+    source: knx
+    {{- include "knx-connection" . | nindent 2 }}
+    group: {{ .switch }}
+    dpt: "1.001"
+  enable:
+    source: knx
+    {{- include "knx-connection" . | nindent 2 }}
+    group: {{ .switch }}
+    dpt: "1.001"
+  {{- if .power }}
+  power:
+    source: knx
+    {{- include "knx-connection" . | nindent 2 }}
+    group: {{ .power }}
+    dpt: {{ .powerdpt }}
+    scale: {{ .powerscale }}
+  {{- end }}
+  {{ include "switchsocket" . }}

@@ -37,6 +37,13 @@ template: protocols-invalid
 protocols: [speedwire]
 `))
 	require.Error(t, err)
+
+	tmpl, err = fromBytes([]byte(`
+template: protocols-knx
+protocols: [knx]
+`))
+	require.NoError(t, err)
+	assert.Equal(t, []Protocol{ProtocolKNX}, tmpl.Protocols)
 }
 
 func TestProtocolsYamlOptional(t *testing.T) {
