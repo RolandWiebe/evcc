@@ -79,6 +79,21 @@ secure transport. The `knx-switch` template exposes binary KNX actuators as
 switch devices, including the existing `sgready-relays` template. For other
 actuator types, use the generic plugin with the group's DPT and value.
 
+In Docker, tunnel mode only needs outbound UDP access to the KNX/IP gateway on
+port 3671; publishing a container port is not required. Routing receives
+multicast traffic and needs multicast-capable networking. On Linux, run the
+container with host networking, for example:
+
+```yaml
+services:
+  evcc:
+    image: evcc/evcc
+    network_mode: host
+```
+
+`EXPOSE 3671/udp` documents the KNXnet/IP port but does not publish it or enable
+multicast in Docker.
+
 Templates render once at config time. HTTP `uri` and `body` are templates
 themselves, evaluated per request (`util.ReplaceFormatted`: sprig, `addDate`,
 `timeRound`). Defer `now` to request time with a raw string:

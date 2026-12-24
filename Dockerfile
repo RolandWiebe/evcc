@@ -100,6 +100,8 @@ EXPOSE 28376/udp
 EXPOSE 8887/tcp
 # Modbus UDP
 EXPOSE 8899/udp
+# KNXnet/IP
+EXPOSE 3671/udp
 # SMA Energy Manager
 EXPOSE 9522/udp
 
